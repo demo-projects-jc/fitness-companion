@@ -1,0 +1,200 @@
+{
+  "logs": {
+    "2026-01-21": {
+      "date": "2026-01-21",
+      "workouts": [
+        {
+          "id": "6d80ce57-d90c-47af-bc68-3bcf49c5e0f4",
+          "date": "2026-01-21T06:13:27.772Z",
+          "muscleGroup": "Chest",
+          "exerciseName": "incline bench press",
+          "sets": 2,
+          "reps": 4,
+          "weight": 100
+        },
+        {
+          "id": "1823238e-5192-4692-9836-7a8e8e4d0b38",
+          "date": "2026-01-21T06:30:34.571Z",
+          "muscleGroup": "Chest",
+          "exerciseName": "flat machine press",
+          "sets": 2,
+          "reps": 8,
+          "weight": 95
+        }
+      ],
+      "meals": [
+        {
+          "id": "e092243e-889c-4e45-8c75-c7c61621cc9e",
+          "date": "2026-01-21T06:18:27.433Z",
+          "name": "jasmine rice",
+          "calories": 720,
+          "protein": 8,
+          "carbs": 88
+        },
+        {
+          "id": "0d346a4b-aa75-4752-b04c-8beea556b83f",
+          "date": "2026-01-21T06:18:54.233Z",
+          "name": "plate of chicken",
+          "calories": 550,
+          "protein": 88,
+          "carbs": 10
+        },
+        {
+          "id": "1d7ec616-0cc5-4932-a523-598d12026e0b",
+          "date": "2026-01-21T06:19:06.817Z",
+          "name": "protein shake",
+          "calories": 150,
+          "protein": 30,
+          "carbs": 8
+        }
+      ]
+    },
+    "2026-01-22": {
+      "date": "2026-01-22",
+      "workouts": [
+        {
+          "id": "2c50fb67-ba53-46f7-ba3d-e9e0efe9193d",
+          "date": "2026-01-22T00:24:27.205Z",
+          "muscleGroup": "Chest",
+          "exerciseName": "Incline Bench",
+          "sets": [
+            {
+              "reps": 5,
+              "weight": 120,
+              "rpe": 10
+            },
+            {
+              "reps": 5,
+              "weight": 120,
+              "rpe": 10
+            }
+          ]
+        },
+        {
+          "id": "9f30c6a8-12c9-4936-a1c3-1a1c8d422bb3",
+          "date": "2026-01-22T21:16:13.772Z",
+          "muscleGroup": "Arms",
+          "exerciseName": "Hammer Curls",
+          "sets": [
+            {
+              "reps": 6,
+              "weight": 45,
+              "rpe": 8
+            },
+            {
+              "reps": 5,
+              "weight": 45,
+              "rpe": 7
+            }
+          ]
+        },
+        {
+          "id": "5628ae85-fe3d-4fe9-a901-5c42ed3fc6c0",
+          "date": "2026-01-22T21:16:57.293Z",
+          "muscleGroup": "Back",
+          "exerciseName": "Pullups",
+          "sets": [
+            {
+              "reps": 6,
+              "weight": 150,
+              "rpe": 8
+            }
+          ]
+        },
+        {
+          "id": "d1cf57cc-f367-4325-857c-d23d1c48ce2b",
+          "date": "2026-01-22T21:17:45.977Z",
+          "muscleGroup": "Chest",
+          "exerciseName": "Bench Press",
+          "sets": [
+            {
+              "reps": 5,
+              "weight": 200,
+              "rpe": 9
+            },
+            {
+              "reps": 5,
+              "weight": 200,
+              "rpe": 9
+            },
+            {
+              "reps": 5,
+              "weight": 200,
+              "rpe": 10
+            }
+          ]
+        }
+      ],
+      "meals": [
+        {
+          "id": "d6a5f7c5-8c47-4a08-8f53-7df2dcea28f5",
+          "date": "2026-01-22T00:25:32.137Z",
+          "name": "Quesadilla",
+          "calories": 300,
+          "protein": 40,
+          "carbs": 120
+        },
+        {
+          "id": "f8e2b1fe-2b25-4032-ad49-169559bf357c",
+          "date": "2026-01-22T00:26:39.131Z",
+          "name": "Quesadilla",
+          "calories": 300,
+          "protein": 40,
+          "carbs": 120
+        },
+        {
+          "id": "b5eab6f4-7e25-4db7-bf0e-16e35712433f",
+          "date": "2026-01-22T00:26:52.470Z",
+          "name": "protein shake",
+          "calories": 150,
+          "protein": 30,
+          "carbs": 8
+        },
+        {
+          "id": "9a9bfe0c-b502-4371-913f-0a11fab01f05",
+          "date": "2026-01-22T21:24:52.832Z",
+          "name": "protein shake",
+          "calories": 150,
+          "protein": 30,
+          "carbs": 8
+        },
+        {
+          "id": "00f8f2c3-4599-4899-b776-d857750696c5",
+          "date": "2026-01-22T21:43:24.638Z",
+          "name": "plate of chicken",
+          "calories": 550,
+          "protein": 88,
+          "carbs": 10
+        },
+        {
+          "id": "3df78578-bdcb-431a-83c9-f2a45621e627",
+          "date": "2026-01-22T21:43:36.609Z",
+          "name": "plate of chicken",
+          "calories": 550,
+          "protein": 88,
+          "carbs": 10
+        },
+        {
+          "id": "53edec87-9c27-49d0-adb1-e2d199e56a54",
+          "date": "2026-01-22T21:43:58.306Z",
+          "name": "protein shake",
+          "calories": 300,
+          "protein": 30,
+          "carbs": 8
+        }
+      ],
+      "goals": {
+        "calories": 2300,
+        "protein": 150,
+        "carbs": 200
+      }
+    }
+  },
+  "settings": {
+    "currentGoals": {
+      "calories": 2300,
+      "protein": 150,
+      "carbs": 200
+    }
+  }
+}
