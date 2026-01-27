@@ -5,7 +5,7 @@ import Layout from '@/components/Layout'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { logWorkout } from '@/lib/actions'
+import { useHealth } from '@/contexts/HealthContext'
 import { Dumbbell, ArrowLeft, CheckCircle2, Plus, Trash2 } from 'lucide-react'
 import Link from 'next/link'
 import { MuscleGroup, WorkoutSet } from '@/lib/types'
@@ -16,6 +16,8 @@ export default function ExercisesPage() {
     const [success, setSuccess] = useState(false)
     const [loading, setLoading] = useState(false)
 
+    const { addWorkout } = useHealth()
+
     // State for dynamic sets
     const [sets, setSets] = useState<WorkoutSet[]>([
         { reps: 0, weight: 0, rpe: 0 }
@@ -23,6 +25,11 @@ export default function ExercisesPage() {
 
     const addSet = () => {
         setSets([...sets, { reps: 0, weight: 0, rpe: 0 }])
+    }
+
+    const copySet = () => {
+        const lastSet = sets[sets.length - 1]
+        setSets([...sets, { ...lastSet }])
     }
 
     const removeSet = (index: number) => {
@@ -40,22 +47,28 @@ export default function ExercisesPage() {
         setSets(newSets)
     }
 
-    async function handleSubmit(formData: FormData) {
+    async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+        e.preventDefault()
         setLoading(true)
 
-        // Inject sets data
-        formData.append('sets', JSON.stringify(sets))
+        const formData = new FormData(e.currentTarget)
+        const exerciseName = formData.get('exerciseName') as string
+        const muscleGroup = formData.get('muscleGroup') as any
 
-        const res = await logWorkout(formData)
-        setLoading(false)
-        if (res?.success) {
+        if (exerciseName && muscleGroup) {
+            addWorkout({
+                exerciseName,
+                muscleGroup,
+                sets
+            })
+
             setSuccess(true)
             setTimeout(() => setSuccess(false), 3000)
 
-            const form = document.getElementById('workout-form') as HTMLFormElement
-            form?.reset()
+            e.currentTarget.reset()
             setSets([{ reps: 0, weight: 0, rpe: 0 }])
         }
+        setLoading(false)
     }
 
     return (
@@ -87,15 +100,16 @@ export default function ExercisesPage() {
                                 </Button>
                             </div>
                         ) : (
-                            <form id="workout-form" action={handleSubmit} className="space-y-4">
+                            <form id="workout-form" onSubmit={handleSubmit} className="space-y-4">
                                 <div className="space-y-2">
                                     <label className="text-sm font-medium text-zinc-400">Muscle Group</label>
                                     <select
                                         name="muscleGroup"
+                                        defaultValue=""
                                         className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 appearance-none bg-zinc-800 text-white"
                                         required
                                     >
-                                        <option value="" disabled selected>Select a muscle group</option>
+                                        <option value="" disabled>Select a muscle group</option>
                                         {MUSCLE_GROUPS.map(g => (
                                             <option key={g} value={g}>{g}</option>
                                         ))}
@@ -121,6 +135,7 @@ export default function ExercisesPage() {
                                                         type="number"
                                                         placeholder="lbs"
                                                         className="bg-zinc-800 border-zinc-700"
+                                                        value={set.weight || ''}
                                                         onChange={(e) => updateSet(index, 'weight', e.target.value)}
                                                     />
                                                     <span className="text-[10px] text-zinc-500 pl-1">Weight</span>
@@ -131,6 +146,7 @@ export default function ExercisesPage() {
                                                         placeholder="Reps"
                                                         className="bg-zinc-800 border-zinc-700"
                                                         required
+                                                        value={set.reps || ''}
                                                         onChange={(e) => updateSet(index, 'reps', e.target.value)}
                                                     />
                                                     <span className="text-[10px] text-zinc-500 pl-1">Reps</span>
@@ -142,6 +158,7 @@ export default function ExercisesPage() {
                                                         max="10"
                                                         placeholder="RPE"
                                                         className="bg-zinc-800 border-zinc-700"
+                                                        value={set.rpe || ''}
                                                         onChange={(e) => updateSet(index, 'rpe', e.target.value)}
                                                     />
                                                     <span className="text-[10px] text-zinc-500 pl-1">RPE (1-10)</span>
@@ -161,14 +178,24 @@ export default function ExercisesPage() {
                                         </div>
                                     ))}
 
-                                    <Button
-                                        type="button"
-                                        variant="outline"
-                                        className="w-full mt-2 border-dashed border-zinc-700 text-zinc-400 hover:text-white hover:bg-zinc-800"
-                                        onClick={addSet}
-                                    >
-                                        <Plus className="w-4 h-4 mr-2" /> Add Set
-                                    </Button>
+                                    <div className="grid grid-cols-2 gap-2 mt-2">
+                                        <Button
+                                            type="button"
+                                            variant="outline"
+                                            className="border-dashed border-zinc-700 text-zinc-400 hover:text-white hover:bg-zinc-800"
+                                            onClick={addSet}
+                                        >
+                                            <Plus className="w-4 h-4 mr-2" /> New Set
+                                        </Button>
+                                        <Button
+                                            type="button"
+                                            variant="outline"
+                                            className="border-dashed border-zinc-700 text-zinc-400 hover:text-white hover:bg-zinc-800"
+                                            onClick={copySet}
+                                        >
+                                            <Plus className="w-4 h-4 mr-2" /> Copy Set
+                                        </Button>
+                                    </div>
                                 </div>
 
                                 <Button type="submit" className="w-full h-12 text-lg font-bold bg-blue-600 hover:bg-blue-500 mt-6" disabled={loading}>

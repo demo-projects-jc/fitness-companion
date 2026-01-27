@@ -1,25 +1,40 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { logMeal, saveGoalsAction } from '@/lib/actions'
-import { Utensils, CheckCircle2, History, Settings, Target } from 'lucide-react'
-import { Meal, MacroGoals, DailyLog } from '@/lib/types'
-import { PieChart, Pie, Cell, ResponsiveContainer, Label } from 'recharts'
+import { useHealth } from '@/contexts/HealthContext'
+import { X, Utensils, CheckCircle2, History, Settings, Target } from 'lucide-react'
+import { Meal, MacroGoals } from '@/lib/types'
+import { PieChart, Pie, Cell, ResponsiveContainer } from 'recharts'
 
-interface MacrosFormProps {
-    recentMeals: Meal[]
-    currentGoals?: MacroGoals
-    todayLog?: DailyLog // Added prop
-}
+export default function MacrosForm() {
+    const { meals, goals, getDayLog, addMeal, deleteMeal, updateGoals } = useHealth()
 
-export default function MacrosForm({ recentMeals, currentGoals, todayLog }: MacrosFormProps) {
     const [success, setSuccess] = useState(false)
     const [loading, setLoading] = useState(false)
-    const [showGoalForm, setShowGoalForm] = useState(!currentGoals)
-    const [goals, setGoals] = useState<MacroGoals | undefined>(currentGoals)
+    const [showGoalForm, setShowGoalForm] = useState(false)
+
+    // Recent meals derivation
+    const uniqueMeals = new Map<string, Meal>();
+    meals.forEach(m => uniqueMeals.set(m.name, m));
+    const recentMeals = Array.from(uniqueMeals.values()).reverse().slice(0, 8);
+
+    const todayLog = getDayLog(new Date().toISOString().split('T')[0])
+
+    const handleDeleteMeal = (id: string) => {
+        if (confirm('Delete this meal?')) {
+            deleteMeal(id);
+        }
+    }
+
+    // Update showGoalForm if no goals exist and not manually toggled
+    useEffect(() => {
+        if (!goals) {
+            setShowGoalForm(true)
+        }
+    }, [goals])
 
     const [formData, setFormData] = useState({
         name: '',
@@ -30,32 +45,39 @@ export default function MacrosForm({ recentMeals, currentGoals, todayLog }: Macr
 
     // Calculate consumed totals
     const consumed = {
-        calories: todayLog?.meals.reduce((a: number, m: Meal) => a + m.calories, 0) || 0,
-        protein: todayLog?.meals.reduce((a: number, m: Meal) => a + m.protein, 0) || 0,
-        carbs: todayLog?.meals.reduce((a: number, m: Meal) => a + m.carbs, 0) || 0
+        calories: todayLog.meals.reduce((a, m) => a + m.calories, 0),
+        protein: todayLog.meals.reduce((a, m) => a + m.protein, 0),
+        carbs: todayLog.meals.reduce((a, m) => a + m.carbs, 0)
     }
 
-    async function handleSubmit(data: FormData) {
+    async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+        e.preventDefault()
         setLoading(true)
-        const res = await logMeal(data)
-        setLoading(false)
-        if (res?.success) {
+        const form = new FormData(e.currentTarget)
+        const name = form.get('name') as string
+        const calories = parseInt(form.get('calories') as string)
+        const protein = parseInt(form.get('protein') as string)
+        const carbs = parseInt(form.get('carbs') as string)
+
+        if (name && !isNaN(calories)) {
+            addMeal({ name, calories, protein, carbs })
             setSuccess(true)
             setTimeout(() => setSuccess(false), 3000)
             setFormData({ name: '', calories: '', protein: '', carbs: '' })
-            // Ideally we should trigger a revalidation or update local state
         }
+        setLoading(false)
     }
 
-    async function handleGoalSubmit(data: FormData) {
-        const res = await saveGoalsAction(data)
-        if (res?.success) {
+    async function handleGoalSubmit(e: React.FormEvent<HTMLFormElement>) {
+        e.preventDefault()
+        const form = new FormData(e.currentTarget)
+        const calories = parseInt(form.get('calories') as string)
+        const protein = parseInt(form.get('protein') as string)
+        const carbs = parseInt(form.get('carbs') as string)
+
+        if (!isNaN(calories)) {
+            updateGoals({ calories, protein, carbs })
             setShowGoalForm(false)
-            setGoals({
-                calories: parseInt(data.get('calories') as string),
-                protein: parseInt(data.get('protein') as string),
-                carbs: parseInt(data.get('carbs') as string),
-            })
         }
     }
 
@@ -176,7 +198,7 @@ export default function MacrosForm({ recentMeals, currentGoals, todayLog }: Macr
                         <CardTitle className="text-white">Configure Macro Goals</CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <form action={handleGoalSubmit} className="space-y-4">
+                        <form onSubmit={handleGoalSubmit} className="space-y-4">
                             <div className="grid grid-cols-3 gap-2">
                                 <div className="space-y-1">
                                     <label className="text-xs text-zinc-400">Calories</label>
@@ -218,7 +240,7 @@ export default function MacrosForm({ recentMeals, currentGoals, todayLog }: Macr
                         </div>
                     ) : (
                         <div className="space-y-6">
-                            <form action={handleSubmit} className="space-y-4">
+                            <form onSubmit={handleSubmit} className="space-y-4">
                                 <div className="space-y-2">
                                     <label className="text-sm font-medium text-zinc-400">Meal Name</label>
                                     <Input
@@ -297,6 +319,39 @@ export default function MacrosForm({ recentMeals, currentGoals, todayLog }: Macr
                     )}
                 </CardContent>
             </Card>
-        </div>
+
+            {/* Today's Log */}
+            {
+                todayLog.meals.length > 0 && (
+                    <Card className="bg-zinc-900 border-zinc-800">
+                        <CardHeader className="pb-3">
+                            <CardTitle className="text-sm font-medium text-zinc-400">Today's Intake</CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-2">
+                            {todayLog.meals.map(meal => (
+                                <div key={meal.id} className="flex items-center justify-between p-3 bg-zinc-950/50 rounded-lg border border-zinc-800/50 group">
+                                    <div>
+                                        <div className="font-medium text-zinc-200">{meal.name}</div>
+                                        <div className="text-xs text-zinc-500 flex gap-2">
+                                            <span>{meal.calories}cal</span>
+                                            <span>{meal.protein}p</span>
+                                            <span>{meal.carbs}c</span>
+                                        </div>
+                                    </div>
+                                    <Button
+                                        variant="ghost"
+                                        size="icon"
+                                        className="h-8 w-8 text-zinc-600 hover:text-red-400 hover:bg-red-900/10 opacity-0 group-hover:opacity-100 transition-opacity"
+                                        onClick={() => handleDeleteMeal(meal.id)}
+                                    >
+                                        <X className="w-4 h-4" />
+                                    </Button>
+                                </div>
+                            ))}
+                        </CardContent>
+                    </Card>
+                )
+            }
+        </div >
     )
 }

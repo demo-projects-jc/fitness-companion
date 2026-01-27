@@ -1,6 +1,5 @@
 import Layout from '@/components/Layout'
 import MonthlyCalendar from './MonthlyCalendar'
-import { getMonthLogs } from '@/lib/db'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { ArrowLeft } from 'lucide-react'
@@ -16,8 +15,6 @@ export default async function CalendarPage({
     const year = params?.year ? parseInt(params.year as string) : now.getFullYear();
     const month = params?.month ? parseInt(params.month as string) : now.getMonth();
 
-    const logs = await getMonthLogs(year, month);
-
     return (
         <Layout>
             <div className="space-y-6">
@@ -30,7 +27,7 @@ export default async function CalendarPage({
                     <h1 className="text-2xl font-bold tracking-tight">Progress</h1>
                 </header>
 
-                <MonthlyCalendar initialLogs={logs} initialYear={year} initialMonth={month} />
+                <MonthlyCalendar initialYear={year} initialMonth={month} />
             </div>
         </Layout>
     )

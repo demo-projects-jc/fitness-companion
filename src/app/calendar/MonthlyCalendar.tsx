@@ -1,23 +1,20 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import { DailyLog, WorkoutSet, MacroGoals } from '@/lib/types'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Dumbbell, Utensils, ChevronLeft, ChevronRight, X, Check, XCircle, CheckCircle } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { useHealth } from '@/contexts/HealthContext'
 
 interface MonthlyCalendarProps {
-    initialLogs: DailyLog[]
     initialYear: number
     initialMonth: number
-    // Ideally we would fetch logs dynamically when month changes, 
-    // but for simplicity in this server component pattern, we might need a server action to fetch new month data 
-    // OR we pass a "fetchMonth" prop if we use client data fetching.
-    // Given the current architecture (Server Components + Actions), we can simple navigate to ?year=...&month=...
 }
 
-export default function MonthlyCalendar({ initialLogs, initialYear, initialMonth }: MonthlyCalendarProps) {
+export default function MonthlyCalendar({ initialYear, initialMonth }: MonthlyCalendarProps) {
+    const { getHistory, deleteWorkout, deleteMeal } = useHealth()
     const [selectedDate, setSelectedDate] = useState<string | null>(null)
 
     // Navigation helpers
@@ -38,12 +35,14 @@ export default function MonthlyCalendar({ initialLogs, initialYear, initialMonth
         days.push(i)
     }
 
+    const history = useMemo(() => getHistory(), [getHistory])
+
     const getLogForDay = (day: number) => {
         const dateStr = `${initialYear}-${String(initialMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`
-        return initialLogs.find(l => l.date === dateStr)
+        return history.find(l => l.date === dateStr)
     }
 
-    const selectedLog = selectedDate ? initialLogs.find(l => l.date === selectedDate) : null
+    const selectedLog = selectedDate ? history.find(l => l.date === selectedDate) : null
 
     const checkGoalsMet = (log: DailyLog) => {
         // If no goals were set that day, maybe we don't show check/x?
@@ -67,6 +66,20 @@ export default function MonthlyCalendar({ initialLogs, initialYear, initialMonth
         const carbsHit = hit(totalCarbs, log.goals.carbs)
 
         return calsHit && proHit && carbsHit
+    }
+
+    const handleDeleteWorkout = (e: React.MouseEvent, id: string) => {
+        e.stopPropagation();
+        if (confirm('Are you sure you want to delete this workout?')) {
+            deleteWorkout(id);
+        }
+    }
+
+    const handleDeleteMeal = (e: React.MouseEvent, id: string) => {
+        e.stopPropagation();
+        if (confirm('Are you sure you want to delete this meal?')) {
+            deleteMeal(id);
+        }
     }
 
     return (
@@ -147,8 +160,18 @@ export default function MonthlyCalendar({ initialLogs, initialYear, initialMonth
                                     {selectedLog.workouts.map((w, i) => (
                                         <div key={i} className="bg-zinc-950/50 border border-zinc-800 p-3 rounded-lg">
                                             <div className="flex justify-between items-start mb-2">
-                                                <span className="font-medium text-white">{w.exerciseName}</span>
-                                                <span className="text-xs text-blue-300 bg-blue-900/20 px-2 py-0.5 rounded-full">{w.muscleGroup}</span>
+                                                <div className="flex items-center gap-2">
+                                                    <span className="font-medium text-white">{w.exerciseName}</span>
+                                                    <span className="text-xs text-blue-300 bg-blue-900/20 px-2 py-0.5 rounded-full">{w.muscleGroup}</span>
+                                                </div>
+                                                <Button
+                                                    variant="ghost"
+                                                    size="icon"
+                                                    className="h-6 w-6 text-zinc-500 hover:text-red-400 hover:bg-red-900/10"
+                                                    onClick={(e) => handleDeleteWorkout(e, w.id)}
+                                                >
+                                                    <X className="w-3 h-3" />
+                                                </Button>
                                             </div>
                                             <div className="space-y-1">
                                                 {(() => {
@@ -185,9 +208,21 @@ export default function MonthlyCalendar({ initialLogs, initialYear, initialMonth
                             {selectedLog.meals && selectedLog.meals.length > 0 ? (
                                 <div className="space-y-2">
                                     {selectedLog.meals.map((m, i) => (
-                                        <div key={i} className="bg-zinc-950/50 border border-zinc-800 p-2 rounded flex justify-between items-center text-sm">
-                                            <span className="text-zinc-300">{m.name}</span>
-                                            <span className="text-zinc-500 font-mono">{m.calories}cal</span>
+                                        <div key={i} className="bg-zinc-950/50 border border-zinc-800 p-2 rounded flex justify-between items-center text-sm group">
+                                            <div className="flex items-center gap-3">
+                                                <span className="text-zinc-300">{m.name}</span>
+                                            </div>
+                                            <div className="flex items-center gap-3">
+                                                <span className="text-zinc-500 font-mono">{m.calories}cal</span>
+                                                <Button
+                                                    variant="ghost"
+                                                    size="icon"
+                                                    className="h-6 w-6 text-zinc-600 hover:text-red-400 hover:bg-red-900/10 opacity-0 group-hover:opacity-100 transition-opacity"
+                                                    onClick={(e) => handleDeleteMeal(e, m.id)}
+                                                >
+                                                    <X className="w-3 h-3" />
+                                                </Button>
+                                            </div>
                                         </div>
                                     ))}
                                     {selectedLog.goals && (
